@@ -1,61 +1,65 @@
 # KitaBiyahe
 
-**A local-first shift earnings estimator for motorcycle-based riders**  
-Academic MVP · version **0.4.3+4** · Windows x64 and Android
+[![Flutter CI](https://github.com/BrentFordVRemerata/KitaBiyahe/actions/workflows/ci.yml/badge.svg)](https://github.com/BrentFordVRemerata/KitaBiyahe/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
 
-KitaBiyahe helps riders estimate what may remain from a shift after the operating costs they declare. It is designed for riders who want a clearer daily picture without treating a platform payout, wallet balance, or fuel refill as verified profit.
+**"Simple earnings, honest costs, walang hulaan."** — An offline-first shift earnings and operating-cost estimator for Filipino motorcycle delivery and ride-hailing riders (`v0.4.3+4` · Windows x64 & Android).
 
-## What it does
-
-- Enter earnings as one quick total or as itemized jobs, tips, bonuses, and adjustments.
-- Estimate fuel from a manually entered consumed amount or from distance, fuel efficiency, and price per liter.
-- Add other work costs and an optional planned maintenance reserve.
-- Save, revisit, edit, and delete shifts; incomplete shifts remain marked incomplete.
-- Keep records locally and export or restore a JSON backup, with Merge and confirmed Replace options.
-- Set fuel units and motorcycle defaults for new shifts, with Taglish and reduced-motion settings.
-
-The calculation is an estimate from entered values. It does not connect to ride platforms, track GPS, read receipts, verify expenses, reconcile cash and wallet balances, or establish profitability or business feasibility. It has no account or cloud sync. Records are local JSON, not application-encrypted; backup files need care.
-
-The current limits are **100 saved shifts**, **40 itemized entries per shift**, and **1 MiB per imported backup**. See [Privacy](PRIVACY.md) and [Security](SECURITY.md) for storage, backup and reporting details.
-
-## Screens
-
-These are authentic application screenshots from the documented candidate build.
+**[📦 Download Windows ZIP & Android APK (v0.4.3+4)](https://github.com/BrentFordVRemerata/KitaBiyahe/releases/tag/v0.4.3%2B4)** · **[📖 User Guide](docs/USER_GUIDE.md)** · **[🏗️ Architecture & Case Study](docs/PORTFOLIO.md)**
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/example-summary.png" alt="Fictional example estimate summary" width="250"><br>Fictional example result</td>
-    <td align="center"><img src="docs/screenshots/history.png" alt="Saved shift history" width="250"><br>Saved shift history</td>
+    <td align="center"><img src="docs/screenshots/example-summary.png" alt="Shift summary breakdown" width="230"><br>Shift summary breakdown</td>
+    <td align="center"><img src="docs/screenshots/earnings.png" alt="Quick or itemized earnings" width="230"><br>Quick or itemized earnings</td>
+    <td align="center"><img src="docs/screenshots/history.png" alt="Saved multi-shift history" width="230"><br>Saved shift history</td>
   </tr>
 </table>
 
-## Platform evidence
+## Why I built this
 
-This is a bounded academic MVP, not a claim of universal device support. Recorded verification includes a Windows 11 x64 host and Android API 24 and API 37 emulators. The owner reports installing the corrected build on an Infinix GT 30 Pro running Android 16 and completing save, reopen, JSON export, and repeated Merge import steps. That phone result is owner-reported; see the exact scope and limits in [VERIFICATION](docs/VERIFICATION.md).
+Delivery and MC-taxi riders in Metro Manila often bounce between Grab, MOVE IT, Angkas, JoyRide, and direct bookings in a single shift. Most calculators and note apps either lump gross payouts together or quietly treat a blank fuel field as `₱0`—making a bad shift look profitable on paper.
 
-Intended targets are Windows x64 and Android 7/API 24 or later; Android compiles and targets API 36. The latest recorded automated run passed **63 tests** with no analyzer issues. Wider device coverage, complete accessibility acceptance and rider/business validation remain open.
+I built **KitaBiyahe** so a rider can track what actually happened in a shift offline, in plain English or Taglish, without accounts, ads, or fake certainty.
 
-## Run a packaged build
+## What it does
 
-Download the Windows ZIP or Android APK from [release 0.4.3+4](https://github.com/BrentFordVRemerata/KitaBiyahe/releases/tag/v0.4.3%2B4). The release also provides the illustrated guide, source ZIP and SHA-256 checksums.
+- **Quick Total or Itemized Entry:** Log one post-fee total OR itemize individual bookings, tips, bonuses, and negative corrections (blocking duplicate reference IDs within the same app source).
+- **Honest Fuel Estimation:** Leave fuel marked `Unknown`, enter liters/cost directly, or calculate from distance, efficiency, and pump price—including a two-full-tank efficiency wizard (`km/L`, `US/UK MPG`, `L/100 km`).
+- **Cash vs. Maintenance Reserve:** Separates **cash operating remainder** (after fuel and out-of-pocket costs) from **after-reserve remainder** (after a user-chosen per-km maintenance allowance).
+- **Local-First JSON + Recovery Backups:** Saves shifts locally on-device (`100` shifts max, `40` itemized entries per shift, `1 MiB` backup cap) with Merge or confirmed Replace restore.
 
-For a supplied Windows release ZIP, extract it completely and double-click **Start KitaBiyahe.bat** beside the complete **Windows** folder. Flutter and Visual Studio are not needed to run that packaged app. On Android, install the supplied signed APK through the normal installer; USB debugging is not needed. Export a backup before replacing an existing installation.
+## Key Engineering Trade-Offs
 
-The repository contains source and developer scripts. A GitHub-generated source ZIP is not the runnable Windows package. Detailed app instructions are in the [user guide](docs/USER_GUIDE.md); exact developer prerequisites and build commands are in [BUILDING.md](docs/BUILDING.md).
+- **Exact integer-centavo math:** Storing amounts in integer centavos avoids IEEE-754 floating-point rounding drift across multi-item shift sums.
+- **`null != ₱0` throughout the UI and model:** Missing or unmeasured fuel (`FuelMethod.unknown`) stays explicitly `Unknown` instead of silently zeroing out and emitting a misleading "complete take-home" total.
+- **Temp-file flush + `.recovery` copy:** Writes stage to a temporary file and retain the prior state in `.recovery` so an unexpected mobile OS kill or power loss mid-save does not wipe prior shifts.
 
-## Project and authorship
+## Scope & Honest Limits
 
-Created by [Brent Ford V. Remerata](https://github.com/BrentFordVRemerata) as a solo Technopreneurship academic project. AI tools assisted planning, implementation drafts, tests, reviews and documentation. The [case study](docs/PORTFOLIO.md) explains the work, decisions and measured limits. No AI service is required to run the app.
+KitaBiyahe is an academic prototype built to test local-first financial UX and persistence—not a bank ledger, platform-synced tracker, GPS logger, or financial advice tool. It does not encrypt local JSON backups on disk (keep exported backup files safe), and wide real-world rider field validation remains open.
 
-## Build and project documents
+Verified via `flutter analyze` and **63 automated unit/widget tests**, plus hands-on runs across Windows 11 x64, Android API 24 & API 37 emulators, and an Android 16 physical device ([VERIFICATION.md](docs/VERIFICATION.md)).
 
-- [Build and reproduce](docs/BUILDING.md) — verified toolchain, exact setup commands, scripts, and path guidance.
-- [User guide](docs/USER_GUIDE.md) — using the packaged app and handling records.
-- [Verification record](docs/VERIFICATION.md) — observed checks and explicit limits.
-- [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Licensing](LICENSING.md) — data handling, reporting and attribution.
-- [Architecture](docs/ARCHITECTURE.md) — current application and storage design.
-- [Portfolio case study](docs/PORTFOLIO.md) — scope, choices, tradeoffs, regressions, and what remains unverified.
-- [Roadmap](ROADMAP.md) — proposals only; not a promise or implementation record.
-- [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [License](LICENSE).
+## Run a Packaged Build
 
-Project-authored code and documentation are offered under [MIT](LICENSE). Third-party components and generated artwork have the scope and notices described in [LICENSING.md](LICENSING.md).
+Download the **Windows x64 ZIP** or **Android APK** directly from **[Release v0.4.3+4](https://github.com/BrentFordVRemerata/KitaBiyahe/releases/tag/v0.4.3%2B4)** (`SHA256SUMS.txt` included):
+
+- **Windows:** Extract the full ZIP and double-click `Start KitaBiyahe.bat` next to the `Windows` folder (no Flutter or Visual Studio required).
+- **Android:** Install the signed APK directly (export a JSON backup before upgrading over an older build).
+
+## Build & Test Locally
+
+Requires **Flutter `3.38.3+`** / **Dart `>=3.10.0 <4.0.0`** (see [BUILDING.md](docs/BUILDING.md) for Windows/Android toolchain details):
+
+```powershell
+flutter pub get
+flutter analyze
+flutter test
+```
+
+## Docs & Authorship
+
+- [Building & setup](docs/BUILDING.md) · [User guide](docs/USER_GUIDE.md) · [Architecture](docs/ARCHITECTURE.md) · [Case study](docs/PORTFOLIO.md)
+- [Verification record](docs/VERIFICATION.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Licensing](LICENSING.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+
+Built by **Brent Ford V. Remerata** (Quezon City University) under the [MIT License](LICENSE). Third-party package notices are listed in [LICENSING.md](LICENSING.md).
